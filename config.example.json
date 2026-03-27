@@ -1,0 +1,23 @@
+{
+    "telegram": {
+        "bot_token":  "YOUR_TELEGRAM_BOT_TOKEN",
+        "chat_id":    "YOUR_TELEGRAM_CHAT_ID",
+        "group_name": "Capx QA Testing"
+    },
+    "wallet": {
+        "address":         "0xYOUR_WALLET_ADDRESS",
+        "credentials_dir": "/path/to/.credentials"
+    },
+    "network": {
+        "name":            "Capx Mainnet",
+        "rpc_url":         "https://rpc.capx.ai",
+        "wss_url":         "wss://rpc.capx.ai",
+        "chain_id":        757,
+        "currency_symbol": "CAPX",
+        "block_explorer":  "https://capxscan.com"
+    },
+    "schedule": {
+        "days":        ["Wednesday", "Saturday"],
+        "description": "Agent runs 2 times per week (Wed & Sat)"
+    }
+}

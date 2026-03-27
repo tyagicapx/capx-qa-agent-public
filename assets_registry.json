@@ -1,0 +1,46 @@
+{
+  "assets": [
+    {
+      "symbol": "KIRRIN",
+      "name": "Kirrin",
+      "uuid": "aac71455-2668-4723-96f0-990d9b411925",
+      "trade_url": "/trade/aac71455-2668-4723-96f0-990d9b411925"
+    },
+    {
+      "symbol": "BITE",
+      "name": "Bite AI",
+      "uuid": "b099cb41-a5db-44e1-a854-78b90450fa63",
+      "trade_url": "/trade/b099cb41-a5db-44e1-a854-78b90450fa63"
+    },
+    {
+      "symbol": "REPLY",
+      "name": "Reply Guy",
+      "uuid": "83074866-2f0c-4ce1-b0d7-093ca5feb8d4",
+      "trade_url": "/trade/83074866-2f0c-4ce1-b0d7-093ca5feb8d4"
+    },
+    {
+      "symbol": "FIZZY",
+      "name": "Fizzy",
+      "uuid": "ec2fef7c-3369-473f-b814-986424001ea7",
+      "trade_url": "/trade/ec2fef7c-3369-473f-b814-986424001ea7"
+    },
+    {
+      "symbol": "ZERO",
+      "name": "Project Zero",
+      "uuid": "3d804984-f600-45a6-8f0e-bece60b08c95",
+      "trade_url": "/trade/3d804984-f600-45a6-8f0e-bece60b08c95"
+    },
+    {
+      "symbol": "KITCHY",
+      "name": "Kitchy",
+      "uuid": "ba3c6980-c8df-490e-b9a1-fee122245efc",
+      "trade_url": "/trade/ba3c6980-c8df-490e-b9a1-fee122245efc"
+    },
+    {
+      "symbol": "CANDY",
+      "name": "Candy",
+      "uuid": "212f2e27-b70f-4c69-92b6-357f9296b9e2",
+      "trade_url": "/trade/212f2e27-b70f-4c69-92b6-357f9296b9e2"
+    }
+  ]
+}

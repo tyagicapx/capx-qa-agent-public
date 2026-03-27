@@ -1,0 +1,38 @@
+# ── Secrets (NEVER commit these) ─────────────────────────────────────────────
+.credentials/
+config.json
+.env
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+
+# ── Node ──────────────────────────────────────────────────────────────────────
+node_modules/
+package-lock.json
+
+# ── Runtime artifacts (regenerated each run) ─────────────────────────────────
+logs/
+screenshots/
+reports/
+*.log
+
+# ── Safeguard runtime state (regenerated each run) ───────────────────────────
+safeguards/audit_trail.jsonl
+safeguards/loop_guard.log
+safeguards/loop_guard_state.json
+safeguards/credit_tracker.log
+safeguards/run_tracker.log
+safeguards/run_history.json
+safeguards/credit_ledger.json
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/

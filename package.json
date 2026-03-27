@@ -1,0 +1,16 @@
+{
+  "name": "capx-agent",
+  "version": "1.0.0",
+  "description": "## Overview",
+  "main": "injected_provider.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.27.4",
+    "ethers": "^6.13.4"
+  }
+}
