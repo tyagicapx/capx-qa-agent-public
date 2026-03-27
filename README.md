@@ -10,7 +10,7 @@ Executes **34 automated test cases** across 7 suites, performs real **on-chain t
 
 The agent uses **Playwright** (headless Chromium) with a custom **injected EIP-1193 wallet provider**. Instead of relying on the MetaMask browser extension, it injects a bundled JavaScript file that emulates MetaMask — intercepting all `eth_sendTransaction`, `personal_sign`, and `eth_signTypedData` calls and auto-signing them with the agent's private key. This completely bypasses the MetaMask popup and allows fully autonomous operation.
 
-The provider is bundled with `ethers.js` via `esbuild`, bypassing Capx's strict Content Security Policy that blocks CDN-loaded scripts.
+The provider is bundled with `ethers.js` via `esbuild`.
 
 ---
 
