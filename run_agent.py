@@ -127,10 +127,6 @@ async def run_with_safeguards() -> bool:
         agent   = CapxTestAgent(loop_guard=guard)
         results = await agent.run_all_tests()
 
-        passed = sum(1 for r in results if r["status"] == "PASSED")
-        failed = sum(1 for r in results if r["status"] in ("FAILED", "ERROR"))
-        log(f"Testing complete. Results: {passed}/{len(results)} passed, {failed} failed.")
-
     except Exception as e:
         log(f"Agent execution failed: {e}", "ERROR")
         traceback.print_exc()
@@ -157,6 +153,8 @@ async def run_with_safeguards() -> bool:
     failed        = sum(1 for r in results if r["status"] in ("FAILED", "ERROR"))
     errors        = sum(1 for r in results if r["status"] == "ERROR")
     skipped       = sum(1 for r in results if r["status"] == "SKIPPED")
+
+    log(f"Testing complete. Results: {passed}/{len(results)} passed, {failed} failed.")
 
     tracker.record_run({
         "duration_sec":     round(run_duration),

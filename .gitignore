@@ -24,10 +24,8 @@ reports/
 safeguards/audit_trail.jsonl
 safeguards/loop_guard.log
 safeguards/loop_guard_state.json
-safeguards/credit_tracker.log
 safeguards/run_tracker.log
 safeguards/run_history.json
-safeguards/credit_ledger.json
 
 # ── OS ────────────────────────────────────────────────────────────────────────
 .DS_Store

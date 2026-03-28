@@ -19,8 +19,8 @@ The provider is bundled with `ethers.js` via `esbuild`.
 ### 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/tyagicapx/capx-qa-agent-public.git
-cd capx-qa-agent-public
+git clone https://github.com/tyagicapx/capx-qa-agent-p.git
+cd capx-qa-agent-p
 
 pip install playwright web3 openpyxl requests cryptography
 playwright install chromium

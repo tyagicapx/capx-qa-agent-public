@@ -65,8 +65,3 @@ def load_wallet() -> dict:
     decrypted_data = fernet.decrypt(encrypted_data)
     return json.loads(decrypted_data.decode())
 
-
-if __name__ == "__main__":
-    wallet = load_wallet()
-    print(f"Address: {wallet['address']}")
-    print(f"Network: {wallet['network']['name']}")

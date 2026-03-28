@@ -32,6 +32,24 @@ _FILL = {
 _BORDER = Border(**{s: Side(style="thin") for s in ("left", "right", "top", "bottom")})
 
 
+# ─── Helpers ─────────────────────────────────────────────────────────────────
+
+def _count_statuses(results: list) -> dict:
+    """Count test results by status. Returns dict with passed, failed, errors, skipped, aborted, total, pass_rate."""
+    passed  = sum(1 for r in results if r["status"] == "PASSED")
+    failed  = sum(1 for r in results if r["status"] == "FAILED")
+    errors  = sum(1 for r in results if r["status"] == "ERROR")
+    skipped = sum(1 for r in results if r["status"] == "SKIPPED")
+    aborted = sum(1 for r in results if r["status"] in ("ABORTED", "BLOCKED"))
+    total   = len(results)
+    pass_rate = (passed / total * 100) if total else 0
+    return {
+        "passed": passed, "failed": failed, "errors": errors,
+        "skipped": skipped, "aborted": aborted, "total": total,
+        "pass_rate": pass_rate,
+    }
+
+
 # ─── Public API ──────────────────────────────────────────────────────────────
 
 def generate_report(
@@ -67,19 +85,20 @@ def send_telegram_report(
     base_url = f"https://api.telegram.org/bot{bot_token}"
 
     # ── Summary message ──────────────────────────────────────────────────────
-    passed  = sum(1 for r in results if r["status"] == "PASSED")
-    failed  = sum(1 for r in results if r["status"] == "FAILED")
-    errors  = sum(1 for r in results if r["status"] == "ERROR")
-    skipped = sum(1 for r in results if r["status"] == "SKIPPED")
-    aborted = sum(1 for r in results if r["status"] in ("ABORTED", "BLOCKED"))
-    total   = len(results)
+    counts   = _count_statuses(results)
+    passed   = counts["passed"]
+    failed   = counts["failed"]
+    errors   = counts["errors"]
+    skipped  = counts["skipped"]
+    aborted  = counts["aborted"]
+    total    = counts["total"]
+    pass_rate = counts["pass_rate"]
     tx_count = sum(1 for r in results if r.get("tx_hash", ""))
 
     dn_tests  = [r for r in results if r["suite"] == "Delta-Neutral Trading"]
     dn_passed = sum(1 for r in dn_tests if r["status"] == "PASSED")
 
     run_date = datetime.now().strftime("%Y-%m-%d %H:%M")
-    pass_rate = (passed / total * 100) if total else 0
 
     msg = (
         f"*Capx QA Test Report*\n"
@@ -102,19 +121,27 @@ def send_telegram_report(
     if guard_summary and guard_summary.get("violations_count", 0) > 0:
         msg += f"\n*LoopGuard Violations:* {guard_summary['violations_count']}\n"
         for v in guard_summary.get("violations", [])[:3]:
-            msg += f"  - {v.get('type', '')}: {v.get('message', '')[:60]}\n"
+            v_type = _tg_escape_markdown(str(v.get('type', '')))
+            v_msg  = _tg_escape_markdown(str(v.get('message', ''))[:60])
+            msg += f"  \\- {v_type}: {v_msg}\n"
 
     failed_tests = [r for r in results if r["status"] in ("FAILED", "ERROR", "ABORTED")]
     if failed_tests:
         msg += "\n*Failed/Error Tests:*\n"
         for r in failed_tests[:8]:
-            msg += f"  `{r['test_id']}` {r['title']}: {r['comments'][:60]}\n"
+            safe_title = _tg_escape_markdown(r['title'])
+            safe_cmt   = _tg_escape_markdown(r['comments'][:60])
+            safe_id    = _tg_escape_markdown(r['test_id'])
+            msg += f"  `{safe_id}` {safe_title}: {safe_cmt}\n"
 
     dn_ok = [r for r in dn_tests if r["status"] == "PASSED" and r.get("tx_hash", "")]
     if dn_ok:
         msg += "\n*Successful Trades:*\n"
         for r in dn_ok:
-            msg += f"  `{r['test_id']}` {r['title']}: `{r['tx_hash'][:42]}...`\n"
+            safe_title = _tg_escape_markdown(r['title'])
+            safe_id    = _tg_escape_markdown(r['test_id'])
+            safe_tx    = _tg_escape_markdown(r['tx_hash'][:42])
+            msg += f"  `{safe_id}` {safe_title}: `{safe_tx}...`\n"
 
     msg += "\n_Full report attached (Excel + Markdown)._"
 
@@ -136,13 +163,14 @@ def _generate_excel(results, run_date, run_timestamp, guard_summary, tracker_sta
     _stat_font  = Font(name="Calibri", bold=True, color="FFFFFF", size=10)
     _title_font = Font(name="Calibri", bold=True, size=14, color="2C3E50")
 
-    passed  = sum(1 for r in results if r["status"] == "PASSED")
-    failed  = sum(1 for r in results if r["status"] == "FAILED")
-    errors  = sum(1 for r in results if r["status"] == "ERROR")
-    skipped = sum(1 for r in results if r["status"] == "SKIPPED")
-    aborted = sum(1 for r in results if r["status"] in ("ABORTED", "BLOCKED"))
-    total   = len(results)
-    pass_rate = (passed / total * 100) if total else 0
+    counts    = _count_statuses(results)
+    passed    = counts["passed"]
+    failed    = counts["failed"]
+    errors    = counts["errors"]
+    skipped   = counts["skipped"]
+    aborted   = counts["aborted"]
+    total     = counts["total"]
+    pass_rate = counts["pass_rate"]
 
     # Title
     ws.merge_cells("A1:H1")
@@ -254,13 +282,14 @@ def _generate_excel(results, run_date, run_timestamp, guard_summary, tracker_sta
 # ─── Markdown ────────────────────────────────────────────────────────────────
 
 def _generate_markdown(results, run_date, run_timestamp, guard_summary, tracker_status):
-    passed  = sum(1 for r in results if r["status"] == "PASSED")
-    failed  = sum(1 for r in results if r["status"] == "FAILED")
-    errors  = sum(1 for r in results if r["status"] == "ERROR")
-    skipped = sum(1 for r in results if r["status"] == "SKIPPED")
-    aborted = sum(1 for r in results if r["status"] in ("ABORTED", "BLOCKED"))
-    total   = len(results)
-    pass_rate = (passed / total * 100) if total else 0
+    counts    = _count_statuses(results)
+    passed    = counts["passed"]
+    failed    = counts["failed"]
+    errors    = counts["errors"]
+    skipped   = counts["skipped"]
+    aborted   = counts["aborted"]
+    total     = counts["total"]
+    pass_rate = counts["pass_rate"]
 
     lines = [
         "# Capx Super App — QA Test Report",
@@ -375,17 +404,34 @@ def _generate_markdown(results, run_date, run_timestamp, guard_summary, tracker_
 
 # ─── Telegram Helpers ────────────────────────────────────────────────────────
 
+def _tg_escape_markdown(text: str) -> str:
+    """Escape special characters for Telegram MarkdownV1 parse mode."""
+    for ch in ("\\", "`", "*", "_", "[", "]", "(", ")"):
+        text = text.replace(ch, f"\\{ch}")
+    return text
+
+
 def _tg_send_message(base_url: str, chat_id, text: str) -> None:
     try:
         r = requests.post(
             f"{base_url}/sendMessage",
-            json={"chat_id": chat_id, "text": text, "parse_mode": "Markdown"},
+            json={"chat_id": str(chat_id), "text": text, "parse_mode": "Markdown"},
             timeout=15,
         )
         if r.status_code == 200:
             print("[TELEGRAM] Summary message sent.")
         else:
-            print(f"[TELEGRAM] Message failed: {r.text[:200]}")
+            print(f"[TELEGRAM] Markdown message failed ({r.status_code}), retrying as plain text...")
+            # Fallback: send as plain text without parse_mode
+            r2 = requests.post(
+                f"{base_url}/sendMessage",
+                json={"chat_id": str(chat_id), "text": text},
+                timeout=15,
+            )
+            if r2.status_code == 200:
+                print("[TELEGRAM] Summary message sent (plain text fallback).")
+            else:
+                print(f"[TELEGRAM] Plain text fallback also failed: {r2.text[:200]}")
     except Exception as e:
         print(f"[TELEGRAM] Message error: {e}")
 
@@ -395,7 +441,7 @@ def _tg_send_file(base_url: str, chat_id, file_path: str, caption: str, mime: st
         with open(file_path, "rb") as f:
             r = requests.post(
                 f"{base_url}/sendDocument",
-                data={"chat_id": chat_id, "caption": caption},
+                data={"chat_id": str(chat_id), "caption": caption},
                 files={"document": (os.path.basename(file_path), f, mime)},
                 timeout=30,
             )

@@ -5,8 +5,7 @@ Run Tracker — Lightweight Run History & Statistics
 Tracks every agent run: when it ran, how long, how many tests passed,
 how many TX hashes captured. Persists to a local JSON ledger.
 
-Replaces the Manus-specific CreditTracker. No credit budgeting;
-just clean run history and CLI tooling for visibility.
+No credit budgeting; just clean run history and CLI tooling for visibility.
 
 Usage:
     from safeguards.run_tracker import RunTracker
@@ -25,25 +24,25 @@ from datetime import datetime
 from pathlib import Path
 
 
-LEDGER_FILE = Path(__file__).parent / "run_history.json"
-LOG_FILE    = Path(__file__).parent / "run_tracker.log"
+_DEFAULT_LEDGER_FILE = Path(__file__).parent / "run_history.json"
+_DEFAULT_LOG_FILE    = Path(__file__).parent / "run_tracker.log"
 
 
 # ─── Ledger I/O ──────────────────────────────────────────────────────────────
 
-def _load_ledger() -> dict:
-    if LEDGER_FILE.exists():
+def _load_ledger(ledger_file: Path) -> dict:
+    if ledger_file.exists():
         try:
-            with open(LEDGER_FILE) as f:
+            with open(ledger_file) as f:
                 return json.load(f)
         except Exception:
             pass
     return {"runs": [], "total_runs": 0, "total_passes": 0, "total_failures": 0}
 
 
-def _save_ledger(ledger: dict) -> None:
-    LEDGER_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(LEDGER_FILE, "w") as f:
+def _save_ledger(ledger: dict, ledger_file: Path) -> None:
+    ledger_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(ledger_file, "w") as f:
         json.dump(ledger, f, indent=2)
 
 
@@ -59,12 +58,14 @@ class RunTracker:
 
     def __init__(self, data_dir: str = None):
         if data_dir:
-            global LEDGER_FILE, LOG_FILE
             d = Path(data_dir)
-            LEDGER_FILE = d / "run_history.json"
-            LOG_FILE    = d / "run_tracker.log"
+            self.ledger_file = d / "run_history.json"
+            self.log_file    = d / "run_tracker.log"
+        else:
+            self.ledger_file = _DEFAULT_LEDGER_FILE
+            self.log_file    = _DEFAULT_LOG_FILE
 
-        self.ledger   = _load_ledger()
+        self.ledger   = _load_ledger(self.ledger_file)
         self.run_id   = datetime.now().strftime("%Y%m%d_%H%M%S")
         self._log(f"RunTracker initialized. Total historical runs: {self.ledger['total_runs']}")
 
@@ -75,7 +76,7 @@ class RunTracker:
         entry = f"[{ts}] [TRACKER] {msg}"
         print(f"  {entry}")
         try:
-            with open(LOG_FILE, "a") as f:
+            with open(self.log_file, "a") as f:
                 f.write(entry + "\n")
         except Exception:
             pass
@@ -118,7 +119,7 @@ class RunTracker:
         self.ledger["total_runs"]    += 1
         self.ledger["total_passes"]  += record["passed"]
         self.ledger["total_failures"] += record["failed"] + record["errors"]
-        _save_ledger(self.ledger)
+        _save_ledger(self.ledger, self.ledger_file)
 
         self._log(
             f"Run #{self.ledger['total_runs']} recorded. "
