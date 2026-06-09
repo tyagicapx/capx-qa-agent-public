@@ -34,3 +34,15 @@ Thumbs.db
 # ── IDE ───────────────────────────────────────────────────────────────────────
 .vscode/
 .idea/
+
+# ─── audit 2026-06-09: secret/credential safety net ───
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.jks
+.gcp/
+.aws/
